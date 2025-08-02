@@ -1276,13 +1276,13 @@ static void prov_capabilities(struct bt_mesh_prov_link *link,
      * equals:
      *  !case1 || !(case_2 || case_3 || case_4) goto fail
      */
-    if (oob_type & BIT(PROV_ONLY_OOB_AUTH_SUPPORT)) {
-        if ((algorithms & BIT(PROV_ALG_P256_CMAC_AES128)) ||
-            (!((oob_type & BIT(PROV_STATIC_OOB_AVAILABLE)) == 0x00 ||
-               output_size == 0x00 || input_size == 0x00))) {
-            goto fail;
-        }
-    }
+    // if (oob_type & BIT(PROV_ONLY_OOB_AUTH_SUPPORT)) {
+    //     if ((algorithms & BIT(PROV_ALG_P256_CMAC_AES128)) ||
+    //         (!((oob_type & BIT(PROV_STATIC_OOB_AVAILABLE)) == 0x00 ||
+    //            output_size == 0x00 || input_size == 0x00))) {
+    //         goto fail;
+    //     }
+    // }
 
     /* Provisioner select input action */
     if (bt_mesh_prov_get()->prov_output_num && input_size) {
@@ -1292,26 +1292,30 @@ static void prov_capabilities(struct bt_mesh_prov_link *link,
         input_action = 0x0;
     }
 
-    if (oob_type & BIT(PROV_STATIC_OOB_AVAILABLE)) {
-        /* if static oob is valid, just use static oob */
-        link->auth_method = AUTH_METHOD_STATIC;
-        link->auth_action = 0x00;
-        link->auth_size   = 0x00;
-    } else {
-        if (!output_size && !input_size) {
-            link->auth_method = AUTH_METHOD_NO_OOB;
-            link->auth_action = 0x00;
-            link->auth_size   = 0x00;
-        } else if (!output_size && input_size) {
-            link->auth_method = AUTH_METHOD_INPUT;
-            link->auth_action = (uint8_t)input_action;
-            link->auth_size   = input_size;
-        } else {
-            link->auth_method = AUTH_METHOD_OUTPUT;
-            link->auth_action = (uint8_t)output_action;
-            link->auth_size   = output_size;
-        }
-    }
+    link->auth_method = AUTH_METHOD_NO_OOB;
+    link->auth_action = 0x00;
+    link->auth_size   = 0x00;
+
+    // if (oob_type & BIT(PROV_STATIC_OOB_AVAILABLE)) {
+    //     /* if static oob is valid, just use static oob */
+    //     link->auth_method = AUTH_METHOD_STATIC;
+    //     link->auth_action = 0x00;
+    //     link->auth_size   = 0x00;
+    // } else {
+    //     if (!output_size && !input_size) {
+    //         link->auth_method = AUTH_METHOD_NO_OOB;
+    //         link->auth_action = 0x00;
+    //         link->auth_size   = 0x00;
+    //     } else if (!output_size && input_size) {
+    //         link->auth_method = AUTH_METHOD_INPUT;
+    //         link->auth_action = (uint8_t)input_action;
+    //         link->auth_size   = input_size;
+    //     } else {
+    //         link->auth_method = AUTH_METHOD_OUTPUT;
+    //         link->auth_action = (uint8_t)output_action;
+    //         link->auth_size   = output_size;
+    //     }
+    // }
 
     /* Store provisioning capabilities value in conf_inputs */
     memcpy(&link->conf_inputs[1], data, 11);
